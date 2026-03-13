@@ -14,7 +14,7 @@ app.use(cors(corsOptions));
 app.use(express.json());
 
 
-const routes = require('./routes');
+const routes = require('./routes/routes');
 app.use('/', routes);
 
 module.exports = app;

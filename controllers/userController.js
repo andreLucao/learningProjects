@@ -2,7 +2,7 @@ const prisma = require("../lib/prisma");
 
 exports.create = async (req, res) => {
     try {
-        const { name, email} = req.body;
+        const { name, email } = req.body;
 
         const user = await prisma.user.create({
             data: { name, email },
@@ -14,6 +14,7 @@ exports.create = async (req, res) => {
             return res.status(409).json({ error: 'email já cadastrado' });
         }
         res.status(500).json({ error: 'Erro ao criar usuário' });
+        console.log(error);
     }
 };
 

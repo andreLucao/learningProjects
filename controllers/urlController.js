@@ -13,9 +13,6 @@ async function enshortUrl(INCR) {
     console.log(shortUrl);
 
     return shortUrl;
-    //console.log(id);
-    
-    //longUrl;
 }
 
 
@@ -41,5 +38,24 @@ exports.enshortUrl = async (req, res) => {
     } catch (error) {
         console.log(error);
         res.json(error);
+    }
+}
+
+
+exports.redirectUrl = async (req, res) => {
+    try {
+        const shortUrl  = req.params.id;
+        console.log(shortUrl);
+
+        let redirectUrl = await prisma.url.findUnique({
+            where: {
+                shortUrl: shortUrl,
+            }
+        })
+
+        res.json(redirectUrl);
+
+    } catch (error) {
+        console.log(error);
     }
 }

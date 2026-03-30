@@ -19,3 +19,11 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 }
+
+model Url {
+  id String @id @default(cuid())
+  longUrl String
+  shortUrl String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+}

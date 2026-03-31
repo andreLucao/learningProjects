@@ -20,15 +20,13 @@ exports.enshortUrl = async (req, res) => {
     try {
         let { longUrl } = req.body;
 
-        //increases the value of the incr
-        //always creates the url with the next value
+        if (!longUrl) return res.status(400).json({ error: "longUrl is required" });
+
         let INCR = await redis.incr(process.env.INCR_KEY);
 
         let shortUrl = await enshortUrl(INCR);
-        console.log(`shortned url ${shortUrl}`);
+        //console.log(`shortned url ${shortUrl}`);
 
-
-        //por enquanto, só cria
         let response = await prisma.url.create({
             data: {shortUrl, longUrl}
         })
@@ -45,17 +43,27 @@ exports.enshortUrl = async (req, res) => {
 exports.redirectUrl = async (req, res) => {
     try {
         const shortUrl  = req.params.id;
-        console.log(shortUrl);
 
-        let redirectUrl = await prisma.url.findUnique({
-            where: {
-                shortUrl: shortUrl,
-            }
-        })
+        let redirectUrl = null;
+        redirectUrl = await redis.get(shortUrl);
 
-        res.json(redirectUrl);
+        if(!redirectUrl){
+            redirectUrl = await prisma.url.findUnique({
+                where: {
+                    shortUrl: shortUrl,
+                },
+            });
+
+            if (!redirectUrl) return res.status(404).json({ error: "URL not found" });
+
+            await redis.set(shortUrl, redirectUrl.longUrl, 'EX', 3600);
+            redirectUrl = redirectUrl.longUrl;
+        }
+
+        res.redirect(301, redirectUrl);
 
     } catch (error) {
         console.log(error);
+        res.status(500).json({ error: "Internal server error" });
     }
 }

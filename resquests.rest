@@ -1,0 +1,10 @@
+GET http://localhost:3000/users
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiTHVjYSIsImlhdCI6MTc3NTAyMjE3OX0.bU1dFNBFfN9t8rOtAhIgNqIc80-aivux6GF-FA8hJZ8
+
+###
+POST http://localhost:3000/login
+Content-Type: application/json
+
+{
+    "username": "Luca"
+}

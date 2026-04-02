@@ -48,18 +48,55 @@ exports.redirectUrl = async (req, res) => {
         redirectUrl = await redis.get(shortUrl);
 
         if(!redirectUrl){
-            redirectUrl = await prisma.url.findUnique({
-                where: {
-                    shortUrl: shortUrl,
-                },
-            });
 
-            if (!redirectUrl) return res.status(404).json({ error: "URL not found" });
+            const lock = await redis.set(`shortUrlKey:${shortUrl}`, 1, { NX: true , EX: 5 });
+        
+            if (lock) {
+                try {
+                    redirectUrl = await prisma.url.findUnique({
+                    where: {
+                        shortUrl: shortUrl,
+                    },
+                });
 
-            await redis.set(shortUrl, redirectUrl.longUrl, 'EX', 3600);
-            redirectUrl = redirectUrl.longUrl;
+                if (!redirectUrl) return res.status(404).json({ error: "URL not found" });
+
+                await redis.set(shortUrl, redirectUrl.longUrl, 'EX', 3600);
+                redirectUrl = redirectUrl.longUrl;
+
+            } catch (error) {
+                console.log(error);
+                res.status(500).json(error);
+            }
+                finally {
+
+                    //this here can be improved to only allow the request that set the lock delete it, something like:
+                    /* 
+                        const lockValue = randomUUID()
+                        await redis.set(lockKey, lockValue)
+
+                        const current = redis.get(lockKey)
+                        if(current === lockValue) await redis.del(lockKey);
+                    */
+                   
+                    await redis.del(`shortUrlKey:${shortUrl}`);
+                }
+            }
+            else {
+                const MAX_RETRIES = 10;
+                const RETRY_DELAY_MS = 150;
+    
+                for(let attempt = 0; attempt < MAX_RETRIES; attempt++){
+                    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    
+                    redirectUrl = await redis.get(shortUrl);
+    
+                    if(redirectUrl) break;
+                }
+            }
+            
         }
-
+        
         res.redirect(301, redirectUrl);
 
     } catch (error) {

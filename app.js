@@ -28,7 +28,7 @@ const users = [
 ]
 
 //middleware para verificar jwt
-app.get('/users', authenticateToken, (req, res) =>{
+/*app.get('/users', authenticateToken, (req, res) =>{
 
     //filtra o array users pro um usuário que tem o mesmo nome que o nome no request
     res.json(users.filter(user => user.name === req.user.name));
@@ -45,7 +45,7 @@ app.post('/login', (req, res)=>{
 
     //console.log(accessToken);
     res.json({accessToken: accessToken});
-})
+})*/
 
 
 function authenticateToken(req, res, next) {
@@ -70,6 +70,9 @@ function authenticateToken(req, res, next) {
 
 
 const routes = require('./routes/routes');
-app.use('/', routes);
+app.use('/users', routes);
+
+const authRoutes = require("./routes/authRoute");
+app.use('/auth', authRoutes);
 
 module.exports = app;

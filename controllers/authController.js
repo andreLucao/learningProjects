@@ -27,14 +27,14 @@ exports.login = async (req, res) =>{
     const token = jwt.sign(
         {email: user.email },
         process.env.JWT_SECRET, 
-        { expiresIn: 7 }, //10 segundos
+        { expiresIn: 7 }, //7 segundos
     );
 
     const refreshToken = crypto.randomUUID();
 
     const hashedRefreshToken = crypto.createHash('sha256').update(refreshToken).digest('hex');
 
-    const refreshTokenExpireDate = new Date(Date.now() + 7 * 60 * 60 * 24 * 1000);
+    const refreshTokenExpireDate = new Date(Date.now() + 30  * 1000);
 
     try {
         const dbUser = await prisma.user.findFirst({

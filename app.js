@@ -18,17 +18,6 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(cookieParser());
 
-const users = [
-    {
-        "name": 'Luca',
-        "age": 34,
-    },
-    {
-        "name": 'Shogo',
-        "age": 20,
-    }
-]
-
 //middleware para verificar jwt
 /*app.get('/users', authenticateToken, (req, res) =>{
 

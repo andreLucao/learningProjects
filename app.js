@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require("express");
 const cors = require("cors");
+const cookieParser = require('cookie-parser');
 
 const jwt = require("jsonwebtoken");
 
@@ -15,6 +16,7 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 app.use(express.json());
+app.use(cookieParser());
 
 const users = [
     {
@@ -45,7 +47,7 @@ app.post('/login', (req, res)=>{
 
     //console.log(accessToken);
     res.json({accessToken: accessToken});
-})*/
+})
 
 
 function authenticateToken(req, res, next) {
@@ -66,13 +68,17 @@ function authenticateToken(req, res, next) {
     })
 
 }
-
+*/
 
 
 const routes = require('./routes/routes');
-app.use('/users', routes);
-
 const authRoutes = require("./routes/authRoute");
-app.use('/auth', authRoutes);
+
+
+const authMiddleware = require('./middlewares/authMiddleware');
+
+app.use('/users', authMiddleware, routes);
+
+app.use('/auth' ,authRoutes);
 
 module.exports = app;

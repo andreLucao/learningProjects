@@ -27,7 +27,7 @@ exports.login = async (req, res) =>{
     const token = jwt.sign(
         {email: user.email },
         process.env.JWT_SECRET, 
-        { expiresIn: 60 * 60 },
+        { expiresIn: 7 }, //10 segundos
     );
 
     const refreshToken = crypto.randomUUID();
@@ -59,7 +59,7 @@ exports.login = async (req, res) =>{
 
     const cookieOptions = {
         httpOnly: true,
-        secure: true,
+        //secure: true, //secure true means https only --> blocks localhost
         sameSite: 'strict',
     }
 

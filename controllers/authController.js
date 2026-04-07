@@ -20,24 +20,12 @@ const crypto = require("crypto");
 exports.login = async (req, res) =>{
     const user = req.body.user;
     //console.log(user);
-    if(!user) return res.status(404).json('User not received');
+    if(!user) return res.status(400).json('User not received');
 
     //assume user is authenticated
 
-    const token = jwt.sign(
-        {email: user.email },
-        process.env.JWT_SECRET, 
-        { expiresIn: 7 }, //7 segundos
-    );
-
-    const refreshToken = crypto.randomUUID();
-
-    const hashedRefreshToken = crypto.createHash('sha256').update(refreshToken).digest('hex');
-
-    const refreshTokenExpireDate = new Date(Date.now() + 30  * 1000);
-
     try {
-        const dbUser = await prisma.user.findFirst({
+        const dbUser = await prisma.user.findUnique({
             where: {email: user.email }
         })
 
@@ -56,6 +44,19 @@ exports.login = async (req, res) =>{
         console.log(error);
         return res.status(500).json({message: 'erro ao salvar refresh token no banco de dados'});
     }
+
+    const token = jwt.sign(
+        {email: user.email },
+        process.env.JWT_SECRET, 
+        { expiresIn: 7 }, //7 segundos
+    );
+
+    const refreshToken = crypto.randomUUID();
+
+    const hashedRefreshToken = crypto.createHash('sha256').update(refreshToken).digest('hex');
+
+    const refreshTokenExpireDate = new Date(Date.now() + 30  * 1000);
+
 
     const cookieOptions = {
         httpOnly: true,

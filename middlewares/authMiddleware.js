@@ -1,5 +1,4 @@
 const jwt = require('jsonwebtoken');
-const { verify } = require('crypto');
 const prisma = require('../lib/prisma');
 const crypto = require('crypto');
 
@@ -73,7 +72,7 @@ async function attemptRefreshToken(req, res, next) {
         sameSite: 'strict',
     }
 
-    res.cookies('authToken', newAuthToken, {...cookieOptions, maxAge: 60* 60 * 1000});
+    res.cookie('authToken', newAuthToken, {...cookieOptions, maxAge: 60* 60 * 1000});
     next();
 }
 
